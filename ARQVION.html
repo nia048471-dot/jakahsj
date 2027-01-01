@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARQVION — Tools & Downloader</title>
+<meta name="description" content="ARQVION — tools fungsional dan downloader gratis." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+:root{
+  --paper:#F4EFE6; --paper-2:#EDE6D8; --ink:#111111; --ink-soft:#4A463F; --ink-mute:#8A8378;
+  --yellow:#FFD84D; --orange:#FF6B2C; --blue:#2B5BFF; --mint:#3ED9A0; --pink:#FF5CA8;
+  --border:3px solid var(--ink); --shadow:6px 6px 0 var(--ink); --shadow-sm:4px 4px 0 var(--ink);
+  --f-display:'Archivo Black', system-ui, sans-serif; --f-body:'Archivo', system-ui, sans-serif; --f-mono:'DM Mono', ui-monospace, monospace;
+}
+html{ scroll-behavior:smooth; }
+body{
+  font-family:var(--f-body); background:var(--paper); color:var(--ink);
+  min-height:100vh; overflow-x:hidden; -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(255,216,77,.35), transparent 32%),
+    radial-gradient(circle at 88% 12%, rgba(43,91,255,.16), transparent 30%),
+    radial-gradient(circle at 60% 95%, rgba(255,107,44,.16), transparent 34%);
+}
+body::after{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:.28;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
+}
+::selection{ background:var(--yellow); color:var(--ink); }
+::-webkit-scrollbar{ width:14px; border-left:var(--border); }
+::-webkit-scrollbar-track{ background:var(--paper-2); }
+::-webkit-scrollbar-thumb{ background:var(--ink); }
+
+.wrap{ max-width:1260px; margin:0 auto; padding:0 26px; }
+.tag-label{
+  display:inline-block; font-family:var(--f-mono); font-size:.72rem;
+  letter-spacing:1.5px; text-transform:uppercase; padding:7px 12px;
+  border:2px solid var(--ink); background:var(--yellow); box-shadow:3px 3px 0 var(--ink);
+}
+
+header{ position:sticky; top:0; z-index:200; background:var(--paper); border-bottom:var(--border); }
+.hd{ display:flex; align-items:center; justify-content:space-between; gap:20px; padding:16px 0; }
+.brand{ display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); font-family:var(--f-display); font-size:1.45rem; letter-spacing:-1px; }
+.brand-mark{ width:44px; height:44px; border:var(--border); background:var(--blue); color:#fff; display:grid; place-items:center; font-size:1.15rem; box-shadow:var(--shadow-sm); transform:rotate(-4deg); transition:transform .25s cubic-bezier(.2,.8,.3,1.5); }
+.brand:hover .brand-mark{ transform:rotate(4deg) scale(1.06); }
+.nav{ display:flex; align-items:center; gap:8px; list-style:none; }
+.nav a{ font-family:var(--f-body); font-weight:700; font-size:.88rem; color:var(--ink); text-decoration:none; padding:9px 14px; border:2px solid transparent; transition:.2s; }
+.nav a:hover{ border:2px solid var(--ink); background:var(--yellow); box-shadow:3px 3px 0 var(--ink); transform:translate(-2px,-2px); }
+.nav a.nav-cta{ background:var(--ink); color:var(--paper); border:2px solid var(--ink); box-shadow:3px 3px 0 var(--orange); padding:9px 18px; }
+.nav a.nav-cta:hover{ background:var(--orange); color:var(--ink); box-shadow:3px 3px 0 var(--ink); }
+.burger{ display:none; width:46px; height:46px; border:var(--border); background:var(--yellow); box-shadow:var(--shadow-sm); cursor:pointer; flex-direction:column; align-items:center; justify-content:center; gap:5px; }
+.burger span{ width:20px; height:3px; background:var(--ink); }
+
+.hero{ padding:76px 0 56px; position:relative; overflow:hidden; }
+.hero-inner{ display:grid; grid-template-columns:1.35fr .9fr; gap:48px; align-items:center; }
+.hero h1{ font-family:var(--f-display); font-size:clamp(2.6rem, 7vw, 5.6rem); line-height:.94; letter-spacing:-3px; margin:22px 0 24px; }
+.hero h1 .hl{ display:inline-block; background:var(--yellow); border:var(--border); padding:0 14px; box-shadow:6px 6px 0 var(--ink); transform:rotate(-1.5deg); }
+.hero h1 .hl-blue{ background:var(--blue); color:var(--paper); border:var(--border); padding:0 14px; box-shadow:6px 6px 0 var(--ink); display:inline-block; transform:rotate(1deg); }
+.hero p.lead{ font-size:1.1rem; line-height:1.7; color:var(--ink-soft); max-width:520px; margin-bottom:32px; font-weight:500; }
+.hero-actions{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:38px; }
+.btn{ font-family:var(--f-body); font-weight:800; font-size:.94rem; padding:15px 26px; border:var(--border); background:var(--yellow); color:var(--ink); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:10px; box-shadow:var(--shadow); transition:transform .18s, box-shadow .18s, background .18s; }
+.btn:hover{ transform:translate(-3px,-3px); box-shadow:9px 9px 0 var(--ink); background:var(--orange); }
+.btn:active{ transform:translate(3px,3px); box-shadow:2px 2px 0 var(--ink); }
+.btn-dark{ background:var(--ink); color:var(--paper); }
+.btn-dark:hover{ background:var(--blue); color:var(--paper); }
+.btn-ghost{ background:var(--paper); color:var(--ink); }
+.btn-ghost:hover{ background:var(--mint); }
+.btn svg{ width:16px; height:16px; }
+
+.search-box{ max-width:560px; position:relative; margin-bottom:26px; }
+.search-box input{ width:100%; font-family:var(--f-body); font-weight:600; font-size:1rem; padding:19px 20px 19px 56px; border:var(--border); background:var(--paper); color:var(--ink); box-shadow:var(--shadow); outline:none; transition:.2s; }
+.search-box input::placeholder{ color:var(--ink-mute); }
+.search-box input:focus{ background:#fff; transform:translate(-3px,-3px); box-shadow:9px 9px 0 var(--ink); }
+.search-box svg{ position:absolute; left:20px; top:50%; transform:translateY(-50%); width:22px; height:22px; stroke:var(--ink); stroke-width:2.5; fill:none; pointer-events:none; }
+
+.hero-visual{ position:relative; height:420px; }
+.float-card{ position:absolute; border:var(--border); padding:20px; box-shadow:var(--shadow); font-family:var(--f-mono); transition:transform .3s cubic-bezier(.2,.8,.3,1.4); }
+.float-card:hover{ transform:rotate(0deg) scale(1.05) !important; }
+.fc-1{ width:200px; height:200px; background:var(--blue); color:var(--paper); top:20px; left:20px; transform:rotate(-7deg); display:flex; flex-direction:column; justify-content:space-between; }
+.fc-1 .big{ font-family:var(--f-display); font-size:3.5rem; line-height:1; color:var(--yellow); }
+.fc-2{ width:190px; height:190px; background:var(--yellow); color:var(--ink); bottom:40px; right:40px; transform:rotate(6deg); display:flex; flex-direction:column; justify-content:space-between; }
+.fc-2 .big{ font-family:var(--f-display); font-size:2.6rem; line-height:1; }
+.fc-3{ width:150px; height:150px; background:var(--orange); color:var(--ink); top:140px; right:0; transform:rotate(-3deg); display:grid; place-items:center; font-family:var(--f-display); font-size:2.6rem; text-align:center; line-height:1; }
+.sticker{ position:absolute; bottom:0; left:60px; background:var(--pink); color:var(--ink); border:var(--border); padding:12px 16px; font-family:var(--f-display); font-size:1rem; transform:rotate(-8deg); box-shadow:var(--shadow-sm); z-index:5; }
+
+section{ padding:70px 0; }
+.sec-head{ margin-bottom:36px; display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; }
+.sec-head h2{ font-family:var(--f-display); font-size:clamp(2rem, 4.6vw, 3.4rem); letter-spacing:-1.5px; line-height:1; margin-top:14px; }
+.sec-head p{ color:var(--ink-soft); font-size:1rem; font-weight:500; max-width:360px; line-height:1.6; }
+
+.filters{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:32px; }
+.chip{ font-family:var(--f-body); font-weight:700; font-size:.86rem; padding:11px 20px; border:var(--border); background:var(--paper); color:var(--ink); cursor:pointer; box-shadow:var(--shadow-sm); transition:transform .15s, box-shadow .15s, background .15s; }
+.chip:hover{ transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink); background:#fff; }
+.chip.active{ background:var(--ink); color:var(--paper); box-shadow:4px 4px 0 var(--orange); }
+
+.grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:24px; }
+.card{ position:relative; border:var(--border); background:var(--paper); box-shadow:var(--shadow); padding:26px; display:flex; flex-direction:column; gap:16px; transition:transform .22s cubic-bezier(.2,.8,.3,1.4), box-shadow .22s; animation:pop .45s backwards cubic-bezier(.2,.8,.3,1.4); }
+@keyframes pop{ from{ opacity:0; transform:translateY(16px) scale(.96); } to{ opacity:1; transform:translateY(0) scale(1); } }
+.card:hover{ transform:translate(-5px,-5px); box-shadow:11px 11px 0 var(--ink); }
+.card-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.card-icon{ width:64px; height:64px; border:var(--border); display:grid; place-items:center; box-shadow:var(--shadow-sm); transition:transform .3s cubic-bezier(.2,.8,.3,1.5); flex-shrink:0; }
+.card-icon svg{ width:34px; height:34px; stroke:var(--ink); stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.card:hover .card-icon{ transform:rotate(-8deg) scale(1.06); }
+.card-icon.tools{ background:var(--yellow); }
+.card-icon.download{ background:var(--orange); }
+.card-cat{ font-family:var(--f-mono); font-size:.68rem; letter-spacing:1.4px; text-transform:uppercase; padding:5px 10px; border:2px solid var(--ink); background:var(--paper); font-weight:500; white-space:nowrap; align-self:flex-start; }
+.card h3{ font-family:var(--f-display); font-size:1.18rem; letter-spacing:-.4px; line-height:1.25; }
+.card p.desc{ color:var(--ink-soft); font-size:.88rem; line-height:1.65; font-weight:500; flex-grow:1; }
+.card-meta{ display:flex; gap:16px; flex-wrap:wrap; font-family:var(--f-mono); font-size:.74rem; color:var(--ink-soft); border-top:2px dashed var(--ink-mute); padding-top:12px; }
+.card-meta span{ display:flex; align-items:center; gap:5px; }
+.card-btn{ font-family:var(--f-body); font-weight:800; font-size:.9rem; padding:13px; border:var(--border); background:var(--ink); color:var(--paper); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px; transition:transform .15s, box-shadow .15s, background .15s, color .15s; box-shadow:4px 4px 0 var(--yellow); position:relative; overflow:hidden; }
+.card-btn::before{ content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent); transition:left .5s; }
+.card-btn:hover::before{ left:100%; }
+.card-btn:hover{ background:var(--yellow); color:var(--ink); box-shadow:4px 4px 0 var(--ink); transform:translate(-2px,-2px); }
+.card-btn:active{ transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+.card-btn svg{ width:17px; height:17px; }
+.card-btn.orange{ box-shadow:4px 4px 0 var(--orange); }
+.card-btn.orange:hover{ background:var(--orange); }
+
+.empty{ grid-column:1/-1; padding:70px 20px; text-align:center; border:var(--border); background:var(--paper); box-shadow:var(--shadow); }
+.empty .em-icon{ margin-bottom:16px; display:flex; justify-content:center; }
+.empty .em-icon svg{ width:64px; height:64px; stroke:var(--ink-mute); stroke-width:1.8; fill:none; }
+.empty h3{ font-family:var(--f-display); font-size:1.6rem; margin-bottom:10px; }
+.empty p{ color:var(--ink-soft); font-weight:500; }
+
+.features-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:22px; }
+.feature{ border:var(--border); background:var(--paper); padding:26px 22px; box-shadow:var(--shadow); transition:transform .2s, box-shadow .2s; position:relative; }
+.feature:hover{ transform:translate(-4px,-4px); box-shadow:10px 10px 0 var(--ink); }
+.feature:nth-child(1){ background:var(--yellow); }
+.feature:nth-child(2){ background:var(--blue); color:var(--paper); }
+.feature:nth-child(3){ background:var(--mint); }
+.feature:nth-child(4){ background:var(--pink); }
+.feature .fnum{ font-family:var(--f-display); font-size:2.4rem; line-height:1; margin-bottom:16px; display:inline-block; }
+.feature:nth-child(2) .fnum{ color:var(--yellow); }
+.feature h4{ font-family:var(--f-display); font-size:1.16rem; margin-bottom:10px; letter-spacing:-.3px; }
+.feature p{ font-size:.88rem; line-height:1.65; font-weight:500; }
+.feature:nth-child(2) p{ color:rgba(244,239,230,.88); }
+
+.cta-banner{ border:var(--border); background:var(--ink); color:var(--paper); padding:64px 40px; text-align:center; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+.cta-banner::before{ content:'ARQVION • ARQVION • ARQVION • ARQVION • ARQVION • ARQVION • '; position:absolute; top:14px; left:0; font-family:var(--f-display); font-size:1.6rem; color:var(--yellow); opacity:.35; white-space:nowrap; animation:marquee 20s linear infinite; }
+.cta-banner::after{ content:'ARQVION • ARQVION • ARQVION • ARQVION • ARQVION • ARQVION • '; position:absolute; bottom:14px; left:0; font-family:var(--f-display); font-size:1.6rem; color:var(--orange); opacity:.35; white-space:nowrap; animation:marquee 20s linear infinite reverse; }
+@keyframes marquee{ to{ transform:translateX(-50%); } }
+.cta-banner > *{ position:relative; z-index:2; }
+.cta-banner h2{ font-family:var(--f-display); font-size:clamp(2rem, 4.6vw, 3.2rem); letter-spacing:-1.5px; line-height:1.05; margin-bottom:18px; }
+.cta-banner p{ color:rgba(244,239,230,.75); max-width:480px; margin:0 auto 30px; font-size:1rem; font-weight:500; line-height:1.7; }
+
+/* ============ FOOTER ============ */
+footer{ background:var(--ink); color:var(--paper); border-top:var(--border); margin-top:40px; }
+.foot-top{ display:grid; grid-template-columns:1.8fr 1.5fr 1fr; gap:40px; padding:56px 0 40px; }
+.foot-brand .brand{ color:var(--paper); }
+.foot-brand .brand-mark{ background:var(--yellow); color:var(--ink); }
+.foot-brand p{ color:rgba(244,239,230,.6); font-size:.88rem; line-height:1.7; margin-top:18px; max-width:320px; font-weight:500; }
+.foot-col h5{ font-family:var(--f-mono); font-size:.72rem; letter-spacing:2px; text-transform:uppercase; margin-bottom:18px; color:var(--yellow); font-weight:500; display:flex; align-items:center; gap:8px; }
+.foot-col h5 svg{ width:14px; height:14px; stroke:var(--yellow); stroke-width:2.5; fill:none; }
+
+.foot-contact-group{ margin-bottom:18px; }
+.foot-contact-group .group-title{ font-family:var(--f-mono); font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:rgba(244,239,230,.5); margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+.foot-contact-group .group-title svg{ width:12px; height:12px; stroke:rgba(244,239,230,.5); stroke-width:2.5; fill:none; }
+
+.foot-contact-link{
+  display:flex; align-items:center; gap:10px;
+  color:rgba(244,239,230,.85); text-decoration:none;
+  font-size:.88rem; padding:8px 12px;
+  border:2px solid rgba(244,239,230,.15);
+  margin-bottom:6px;
+  transition:.2s; font-weight:500;
+}
+.foot-contact-link:hover{
+  background:var(--yellow); color:var(--ink);
+  border-color:var(--yellow);
+  transform:translate(-2px,-2px);
+  box-shadow:3px 3px 0 var(--orange);
+}
+.foot-contact-link svg{ width:16px; height:16px; flex-shrink:0; }
+.foot-contact-link span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.foot-bottom{ border-top:2px solid rgba(244,239,230,.15); padding:24px 0; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; font-family:var(--f-mono); font-size:.78rem; color:rgba(244,239,230,.55); }
+.foot-bottom .socials{ display:flex; gap:10px; }
+.foot-bottom .socials a{ width:40px; height:40px; border:2px solid rgba(244,239,230,.3); display:grid; place-items:center; color:var(--paper); text-decoration:none; transition:.2s; }
+.foot-bottom .socials a svg{ width:18px; height:18px; stroke:currentColor; stroke-width:2.2; fill:none; }
+.foot-bottom .socials a:hover{ background:var(--yellow); color:var(--ink); border-color:var(--yellow); transform:translate(-2px,-2px); box-shadow:3px 3px 0 var(--orange); }
+
+/* ============ MODAL ============ */
+.modal-overlay{ position:fixed; inset:0; background:rgba(17,17,17,.55); backdrop-filter:blur(4px); z-index:500; display:grid; place-items:center; padding:22px; opacity:0; visibility:hidden; transition:.25s; overflow-y:auto; }
+.modal-overlay.open{ opacity:1; visibility:visible; }
+.modal{ width:100%; max-width:620px; border:var(--border); background:var(--paper); box-shadow:12px 12px 0 var(--ink); padding:32px; transform:translateY(20px) scale(.94); transition:.3s cubic-bezier(.2,.9,.3,1.4); max-height:calc(100vh - 44px); overflow-y:auto; }
+.modal-overlay.open .modal{ transform:translateY(0) scale(1); }
+.modal.wide{ max-width:760px; }
+
+.modal-header{ display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:20px; }
+.modal-icon{ width:70px; height:70px; border:var(--border); display:grid; place-items:center; box-shadow:var(--shadow-sm); flex-shrink:0; }
+.modal-icon svg{ width:38px; height:38px; stroke:var(--ink); stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.modal-icon.on-blue svg{ stroke:var(--paper); }
+.modal-close{ width:40px; height:40px; border:var(--border); background:var(--paper); cursor:pointer; font-family:var(--f-display); font-size:1.1rem; display:grid; place-items:center; box-shadow:var(--shadow-sm); transition:.15s; flex-shrink:0; }
+.modal-close:hover{ background:var(--pink); transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink); }
+
+.modal h3{ font-family:var(--f-display); font-size:1.5rem; letter-spacing:-.5px; line-height:1.2; margin-bottom:10px; }
+.modal .m-desc{ color:var(--ink-soft); font-size:.92rem; line-height:1.7; font-weight:500; margin-bottom:22px; }
+
+.tool-modal-body{ display:grid; grid-template-columns:1fr; gap:16px; }
+.tool-field{ display:flex; flex-direction:column; gap:8px; }
+.tool-field label{ font-family:var(--f-mono); font-size:.72rem; letter-spacing:1.2px; text-transform:uppercase; color:var(--ink-soft); font-weight:500; }
+.tool-field input, .tool-field select, .tool-field textarea{ width:100%; font-family:var(--f-body); font-weight:600; font-size:.94rem; padding:14px 16px; border:var(--border); background:#fff; color:var(--ink); box-shadow:var(--shadow-sm); outline:none; transition:.2s; resize:vertical; }
+.tool-field textarea{ min-height:110px; }
+.tool-field input:focus, .tool-field select:focus, .tool-field textarea:focus{ transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--ink); }
+.tool-field input[type="color"]{ padding:4px; height:52px; cursor:pointer; }
+.tool-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+.tool-run{ font-family:var(--f-body); font-weight:800; font-size:.92rem; padding:14px 24px; border:var(--border); background:var(--yellow); color:var(--ink); cursor:pointer; box-shadow:var(--shadow-sm); transition:transform .15s, box-shadow .15s, background .15s; display:inline-flex; align-items:center; gap:8px; position:relative; overflow:hidden; }
+.tool-run::before{ content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); transition:left .5s; }
+.tool-run:hover::before{ left:100%; }
+.tool-run:hover{ transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--ink); background:var(--orange); }
+.tool-run:disabled{ opacity:.6; cursor:not-allowed; transform:none; box-shadow:var(--shadow-sm); background:var(--paper-2); }
+.tool-run svg{ width:16px; height:16px; stroke:currentColor; stroke-width:2.5; fill:none; }
+.tool-copy{ font-family:var(--f-body); font-weight:800; font-size:.92rem; padding:14px 24px; border:var(--border); background:var(--paper); color:var(--ink); cursor:pointer; box-shadow:var(--shadow-sm); transition:transform .15s, box-shadow .15s, background .15s; display:inline-flex; align-items:center; gap:8px; }
+.tool-copy:hover{ background:var(--mint); transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--ink); }
+.tool-copy svg{ width:16px; height:16px; stroke:currentColor; stroke-width:2.5; fill:none; }
+.tool-output{ margin-top:8px; border:var(--border); background:#fff; box-shadow:var(--shadow-sm); padding:18px; font-family:var(--f-mono); font-size:.82rem; line-height:1.7; white-space:pre-wrap; word-break:break-word; min-height:70px; max-height:400px; overflow:auto; display:none; }
+.tool-output.show{ display:block; }
+.tool-output.error{ background:var(--pink); color:var(--ink); font-weight:600; }
+.tool-output.success{ background:var(--mint); }
+.tool-output.code{ background:#0f1419; color:#e6edf3; font-weight:400; }
+.tool-output.code::selection{ background:var(--yellow); color:var(--ink); }
+
+/* DL modal */
+.dl-modal-body{ display:grid; grid-template-columns:1fr; gap:18px; }
+.dl-input-row{ display:flex; gap:12px; flex-wrap:wrap; }
+.dl-input-wrap{ position:relative; flex:1; min-width:220px; }
+.dl-input-wrap input{ width:100%; font-family:var(--f-body); font-weight:600; font-size:.96rem; padding:16px 16px 16px 48px; border:var(--border); background:var(--paper); color:var(--ink); box-shadow:var(--shadow-sm); outline:none; transition:.2s; }
+.dl-input-wrap input::placeholder{ color:var(--ink-mute); }
+.dl-input-wrap input:focus{ background:#fff; transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--ink); }
+.dl-input-wrap svg{ position:absolute; left:14px; top:50%; transform:translateY(-50%); width:20px; height:20px; stroke:var(--ink); stroke-width:2.5; fill:none; pointer-events:none; }
+.dl-btn{ font-family:var(--f-body); font-weight:800; font-size:.9rem; padding:16px 24px; border:var(--border); background:var(--yellow); color:var(--ink); cursor:pointer; box-shadow:var(--shadow-sm); transition:transform .15s, box-shadow .15s, background .15s; display:inline-flex; align-items:center; gap:9px; white-space:nowrap; position:relative; overflow:hidden; }
+.dl-btn::before{ content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); transition:left .5s; }
+.dl-btn:hover::before{ left:100%; }
+.dl-btn:hover{ transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--ink); background:var(--orange); }
+.dl-btn:active{ transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+.dl-btn:disabled{ opacity:.6; cursor:not-allowed; transform:none; box-shadow:var(--shadow-sm); background:var(--paper-2); }
+.dl-btn svg{ width:16px; height:16px; stroke:currentColor; stroke-width:2.5; fill:none; }
+.dl-loading{ display:none; align-items:center; gap:12px; padding:14px 16px; border:2px dashed var(--ink); background:var(--paper-2); font-family:var(--f-mono); font-size:.8rem; font-weight:500; }
+.dl-loading.show{ display:flex; }
+.dl-spinner{ width:18px; height:18px; border:3px solid var(--ink); border-top-color:var(--orange); border-radius:50%; animation:spin .7s linear infinite; flex-shrink:0; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.dl-error{ display:none; padding:14px 16px; border:var(--border); background:var(--pink); color:var(--ink); font-family:var(--f-body); font-weight:700; font-size:.86rem; box-shadow:var(--shadow-sm); line-height:1.5; }
+.dl-error.show{ display:block; }
+.dl-result{ display:none; border:var(--border); background:var(--paper); box-shadow:var(--shadow-sm); padding:18px; gap:18px; grid-template-columns:160px 1fr; }
+.dl-result.show{ display:grid; }
+.dl-thumb{ width:100%; aspect-ratio:9/16; border:var(--border); background:var(--paper-2); box-shadow:var(--shadow-sm); overflow:hidden; display:grid; place-items:center; color:var(--ink-mute); }
+.dl-thumb svg{ width:40px; height:40px; stroke:var(--ink-mute); stroke-width:2; fill:none; }
+.dl-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.dl-info h4{ font-family:var(--f-display); font-size:1rem; letter-spacing:-.3px; line-height:1.3; margin-bottom:8px; word-break:break-word; }
+.dl-info .dl-author{ display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+.dl-author-avatar{ width:32px; height:32px; border:2px solid var(--ink); background:var(--yellow); overflow:hidden; flex-shrink:0; display:grid; place-items:center; }
+.dl-author-avatar svg{ width:18px; height:18px; stroke:var(--ink); stroke-width:2; fill:none; }
+.dl-author-avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
+.dl-author-meta strong{ display:block; font-size:.82rem; font-weight:700; }
+.dl-author-meta small{ font-family:var(--f-mono); font-size:.68rem; color:var(--ink-soft); }
+.dl-stats{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.dl-stat{ border:2px solid var(--ink); background:#fff; padding:6px 10px; font-family:var(--f-mono); font-size:.7rem; display:flex; align-items:center; gap:5px; }
+.dl-stat svg{ width:13px; height:13px; stroke:var(--ink); stroke-width:2.2; fill:none; }
+.dl-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+.dl-action-btn{ font-family:var(--f-body); font-weight:800; font-size:.82rem; padding:11px 16px; border:var(--border); background:var(--ink); color:var(--paper); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:7px; box-shadow:3px 3px 0 var(--yellow); transition:transform .15s, box-shadow .15s, background .15s, color .15s; }
+.dl-action-btn:hover{ background:var(--yellow); color:var(--ink); box-shadow:3px 3px 0 var(--ink); transform:translate(-2px,-2px); }
+.dl-action-btn:disabled{ opacity:.6; cursor:wait; transform:none; }
+.dl-action-btn.alt{ background:var(--paper); color:var(--ink); box-shadow:3px 3px 0 var(--mint); }
+.dl-action-btn.alt:hover{ background:var(--mint); box-shadow:3px 3px 0 var(--ink); }
+.dl-action-btn.audio{ background:var(--blue); color:var(--paper); box-shadow:3px 3px 0 var(--ink); }
+.dl-action-btn.audio:hover{ background:var(--ink); color:var(--paper); }
+.dl-action-btn svg{ width:14px; height:14px; stroke:currentColor; stroke-width:2.5; fill:none; }
+.dl-note{ font-family:var(--f-mono); font-size:.7rem; color:var(--ink-soft); line-height:1.6; border-top:2px dashed var(--ink-mute); padding-top:12px; margin-top:4px; }
+
+.dl-preview{
+  margin-top: 12px;
+  border: var(--border);
+  background: #000;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: none;
+}
+.dl-preview.show{ display: block; }
+.dl-preview video{ width: 100%; height: auto; display: block; max-height: 320px; background: #000; }
+
+/* Speed test */
+.speed-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:10px; }
+.speed-box{ border:var(--border); background:#fff; padding:16px; text-align:center; box-shadow:var(--shadow-sm); position:relative; overflow:hidden; }
+.speed-box::before{ content:''; position:absolute; top:0; left:0; width:100%; height:4px; background:var(--paper-2); }
+.speed-box.dl::before{ background:var(--blue); }
+.speed-box.ul::before{ background:var(--mint); }
+.speed-box.pg::before{ background:var(--orange); }
+.speed-box small{ display:block; font-family:var(--f-mono); font-size:.68rem; letter-spacing:1.2px; text-transform:uppercase; color:var(--ink-mute); margin-bottom:6px; }
+.speed-box strong{ font-family:var(--f-display); font-size:1.6rem; line-height:1; display:block; color:var(--ink); }
+.speed-box span{ font-family:var(--f-mono); font-size:.7rem; color:var(--ink-soft); }
+.speed-box.dl strong{ color:var(--blue); }
+.speed-box.ul strong{ color:var(--mint); }
+.speed-box.pg strong{ color:var(--orange); }
+.speed-bar{ margin-top:10px; height:14px; border:2px solid var(--ink); background:var(--paper-2); overflow:hidden; position:relative; }
+.speed-bar-fill{ height:100%; width:0%; background:linear-gradient(90deg,var(--yellow),var(--orange)); transition:width .3s; position:relative; }
+.speed-bar-fill::after{ content:''; position:absolute; top:0; left:0; right:0; bottom:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent); animation:shimmer 1.2s linear infinite; }
+@keyframes shimmer{ from{ transform:translateX(-100%); } to{ transform:translateX(100%); } }
+
+/* ImgBB */
+.imgbb-drop{
+  border: 3px dashed var(--ink);
+  background: var(--paper-2);
+  padding: 26px;
+  text-align: center;
+  cursor: pointer;
+  transition: .2s;
+}
+.imgbb-drop:hover{ background: #fff; transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--ink); }
+.imgbb-drop.drag{ background: var(--yellow); box-shadow: 6px 6px 0 var(--ink); transform: translate(-2px,-2px); }
+.imgbb-drop svg{ width:42px; height:42px; stroke:var(--ink); stroke-width:2.2; fill:none; margin-bottom:10px; }
+.imgbb-drop p{ font-weight:700; font-size:.9rem; margin-bottom:4px; }
+.imgbb-drop small{ font-family:var(--f-mono); font-size:.72rem; color:var(--ink-soft); }
+.imgbb-preview{
+  display:none;
+  margin-top:14px;
+  border:var(--border);
+  background:#fff;
+  padding:14px;
+  box-shadow:var(--shadow-sm);
+  text-align:center;
+}
+.imgbb-preview.show{ display:block; }
+.imgbb-preview img{ max-width:100%; max-height:280px; border:2px solid var(--ink); display:block; margin:0 auto 12px; }
+.imgbb-result{ margin-top:14px; display:none; }
+.imgbb-result.show{ display:block; }
+.imgbb-uploaded-image{
+  border: var(--border);
+  background: #fff;
+  padding: 12px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+  text-align: center;
+}
+.imgbb-uploaded-image img{
+  max-width: 100%;
+  max-height: 260px;
+  display: block;
+  margin: 0 auto;
+  border: 2px solid var(--ink);
+}
+.imgbb-uploaded-image small{
+  display: block;
+  font-family: var(--f-mono);
+  font-size: .7rem;
+  color: var(--ink-soft);
+  margin-top: 8px;
+}
+
+.toast-zone{ position:fixed; bottom:24px; right:24px; z-index:1000; display:flex; flex-direction:column; gap:12px; }
+.toast{ padding:14px 20px; border:var(--border); background:var(--yellow); color:var(--ink); font-family:var(--f-body); font-weight:700; font-size:.88rem; box-shadow:var(--shadow); display:flex; align-items:center; gap:11px; max-width:340px; animation:toastIn .35s cubic-bezier(.2,.9,.3,1.4); }
+.toast.out{ animation:toastOut .28s forwards; }
+@keyframes toastIn{ from{ opacity:0; transform:translateX(60px) rotate(3deg); } to{ opacity:1; transform:translateX(0) rotate(0); } }
+@keyframes toastOut{ to{ opacity:0; transform:translateX(60px); } }
+.toast .t-dot{ width:10px; height:10px; background:var(--ink); border-radius:50%; flex-shrink:0; }
+.toast .t-icon{ width:16px; height:16px; stroke:var(--ink); stroke-width:2.5; fill:none; flex-shrink:0; }
+
+.reveal{ opacity:0; transform:translateY(30px); transition:opacity .65s cubic-bezier(.2,.8,.2,1), transform .65s cubic-bezier(.2,.8,.2,1); }
+.reveal.in{ opacity:1; transform:translateY(0); }
+
+@media (max-width:960px){
+  .hero-inner{ grid-template-columns:1fr; gap:44px; }
+  .hero-visual{ height:360px; max-width:420px; margin:0 auto; }
+  .foot-top{ grid-template-columns:1fr 1fr; }
+  .foot-top .foot-brand{ grid-column:1/-1; }
+  .dl-result{ grid-template-columns:1fr; }
+  .dl-thumb{ max-width:160px; }
+}
+@media (max-width:760px){
+  .nav{ position:absolute; top:100%; left:0; right:0; flex-direction:column; align-items:stretch; background:var(--paper); border-top:var(--border); border-bottom:var(--border); padding:16px 26px 22px; gap:8px; transform:translateY(-12px); opacity:0; visibility:hidden; transition:.25s; }
+  .nav.open{ transform:translateY(0); opacity:1; visibility:visible; }
+  .nav a{ text-align:center; }
+  .burger{ display:flex; }
+  .hero{ padding:52px 0 40px; }
+  .hero-visual{ height:320px; }
+  .fc-1, .fc-2{ width:160px; height:160px; }
+  .fc-1 .big{ font-size:2.6rem; }
+  .fc-2 .big{ font-size:2rem; }
+  .fc-3{ width:120px; height:120px; font-size:2rem; }
+  .cta-banner{ padding:48px 24px; }
+  .toast-zone{ right:14px; left:14px; bottom:14px; }
+  .toast{ max-width:100%; }
+}
+@media (max-width:520px){
+  .grid{ grid-template-columns:1fr; }
+  .foot-top{ grid-template-columns:1fr; gap:30px; }
+  .hero h1{ letter-spacing:-2px; }
+  .modal{ padding:22px; box-shadow:6px 6px 0 var(--ink); }
+  .dl-input-row{ flex-direction:column; }
+  .dl-btn{ justify-content:center; }
+  .speed-grid{ grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce){ *{ animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hd">
+    <a href="#" class="brand">
+      <span class="brand-mark">A</span>
+      ARQVION
+    </a>
+    <nav>
+      <ul class="nav" id="navMenu">
+        <li><a href="#katalog">Katalog</a></li>
+        <li><a href="#tools">Tools</a></li>
+        <li><a href="#fitur">Fitur</a></li>
+        <li><a href="#kontak">Kontak</a></li>
+        <li><a href="#katalog" class="nav-cta">Coba Tools →</a></li>
+      </ul>
+    </nav>
+    <button class="burger" id="burger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-inner">
+      <div>
+        <span class="tag-label">✦ Tools & Downloader 2026</span>
+        <h1>
+          Tools Keren<br>
+          Langsung <span class="hl">Jalan</span><br>
+          di <span class="hl-blue">ARQVION</span>
+        </h1>
+        <p class="lead">
+          Tools fungsional + downloader TikTok, YouTube, Get Web HTML, Speed Test, ImgBB Uploader. Tanpa iklan dan gratis.
+        </p>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Cari tools atau downloader..." autocomplete="off" />
+        </div>
+        <div class="hero-actions">
+          <a href="#katalog" class="btn btn-dark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            Jelajahi Katalog
+          </a>
+          <a href="#fitur" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+            Kenapa ARQVION?
+          </a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="float-card fc-1"><span>TOOLS</span><span class="big" id="heroToolsCount">17</span></div>
+        <div class="float-card fc-2"><span>UPDATED</span><span class="big">24/7</span></div>
+        <div class="float-card fc-3">100%<br>FREE</div>
+        <div class="sticker">SIAP PAKAI!</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="katalog">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="tag-label">Katalog</span>
+        <h2>Semua Tools.</h2>
+      </div>
+      <p>Klik tools, isi input, hasil langsung muncul. Tanpa iklan dan gratis.</p>
+    </div>
+    <div class="filters reveal" id="filters">
+      <button class="chip active" data-filter="all">Semua</button>
+      <button class="chip" data-filter="downloader">Downloader</button>
+      <button class="chip" data-filter="web">Web</button>
+      <button class="chip" data-filter="konversi">Konversi</button>
+      <button class="chip" data-filter="teks">Teks</button>
+      <button class="chip" data-filter="desain">Desain</button>
+      <button class="chip" data-filter="utility">Utility</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="fitur">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="tag-label">Kenapa ARQVION?</span>
+        <h2>Dibangun untuk Kamu.</h2>
+      </div>
+      <p>Tools berfungsi penuh, tanpa iklan, gratis.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature reveal">
+        <div class="fnum">01</div>
+        <h4>Tools Langsung Jalan</h4>
+        <p>Bukan Tools — alatnya beneran berfungsi di browser kamu.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="fnum">02</div>
+        <h4>Aman & Bersih</h4>
+        <p>Semua proses lokal di browser. Tanpa iklan dan tanpa tracking.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="fnum">03</div>
+        <h4>Selalu Update</h4>
+        <p>Tools baru dan downloader baru ditambah rutin. Cek lagi kapan saja.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="fnum">04</div>
+        <h4>Gratis Selamanya</h4>
+        <p>Tidak ada biaya tersembunyi. Pakai sebanyak yang kamu mau.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tentang">
+  <div class="wrap">
+    <div class="cta-banner reveal">
+      <h2>Siap mulai produktif?</h2>
+      <p>Coba toolsnya langsung di katalog ARQVION. Gratis, tanpa iklan.</p>
+      <a href="#katalog" class="btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        Coba Tools
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer id="kontak">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a href="#" class="brand">
+          <span class="brand-mark">A</span>
+          ARQVION
+        </a>
+        <p>Tools fungsional + downloader. Gratis, tanpa iklan, semua terkurasi.</p>
+      </div>
+
+      <div class="foot-col">
+        <h5>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Contact Admin
+        </h5>
+        <a class="foot-contact-link" href="https://t.me/Vexynar" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          <span>Telegram: t.me/Vexynar</span>
+        </a>
+        <a class="foot-contact-link" href="https://wa.me/message/376PZSEI755FH1" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>WhatsApp</span>
+        </a>
+      </div>
+
+      <div class="foot-col">
+        <h5>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          Media Admin
+        </h5>
+        <a class="foot-contact-link" href="https://vm.tiktok.com/ZS95pbbfpa2ur-C6HxH/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+          <span>TikTok</span>
+        </a>
+        <a class="foot-contact-link" href="https://youtube.com/@vexynar?si=ZRAJ3ftjPhk06xJF" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+          <span>YouTube</span>
+        </a>
+        <a class="foot-contact-link" href="https://vexynar.netlify.app" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Biolink</span>
+        </a>
+        <a class="foot-contact-link" href="https://whatsapp.com/channel/0029VbAFQpTDzgTBoP006W19" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 8h16M8 12h8M8 16h5"/></svg>
+          <span>Channel WhatsApp</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <span>© 2026 ARQVION — Made with care</span>
+      <div class="socials">
+        <a href="https://t.me/Vexynar" target="_blank" rel="noopener" title="Telegram">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </a>
+        <a href="https://wa.me/message/376PZSEI755FH1" target="_blank" rel="noopener" title="WhatsApp">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </a>
+        <a href="https://vm.tiktok.com/ZS95pbbfpa2ur-C6HxH/" target="_blank" rel="noopener" title="TikTok">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+        </a>
+        <a href="https://youtube.com/@vexynar?si=ZRAJ3ftjPhk06xJF" target="_blank" rel="noopener" title="YouTube">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="toolModalOverlay">
+  <div class="modal wide" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div class="modal-icon" id="tmIcon"></div>
+      <button class="modal-close" id="tmClose" aria-label="Tutup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <h3 id="tmTitle">Nama Tool</h3>
+    <p class="m-desc" id="tmDesc">Deskripsi tool.</p>
+    <div class="tool-modal-body" id="tmBody"></div>
+  </div>
+</div>
+
+<div class="toast-zone" id="toastZone"></div>
+
+<script>
+/* ================================================================
+   ICON SET
+   ================================================================ */
+const ICONS = {
+  tiktok: `<svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>`,
+  youtube: `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>`,
+  getweb: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`,
+  qr: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>`,
+  ip: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
+  base64: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 10h2v4H8M14 10h2v4h-2M11 12h2"/></svg>`,
+  json: `<svg viewBox="0 0 24 24"><path d="M8 4c-2 0-2 2-2 4s0 3-2 3c2 0 2 1 2 3s0 4 2 4M16 4c2 0 2 2 2 4s0 3 2 3c-2 0-2 1-2 3s0 4-2 4"/></svg>`,
+  url: `<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>`,
+  hash: `<svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>`,
+  case: `<svg viewBox="0 0 24 24"><path d="M4 18l4-12 4 12M5.5 14h5M14 18V8h3a3 3 0 0 1 0 6h-3a3 3 0 0 0 0 6h3"/></svg>`,
+  count: `<svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10M4 18h6"/></svg>`,
+  color: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+  password: `<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>`,
+  hex: `<svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M3 7l9 5 9-5"/></svg>`,
+  speed: `<svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 12l5-4"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+  imgbb: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" stroke="none"/><path d="M21 16l-5-5-9 9"/></svg>`,
+  /* small icons */
+  download: `<svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>`,
+  copy: `<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  play: `<svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>`,
+  refresh: `<svg viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`,
+  upload: `<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>`,
+  link: `<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+  search: `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+  eye: `<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  message: `<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  share: `<svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
+  video: `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>`,
+  music: `<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+  user: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`,
+  gear: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  check: `<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>`,
+  alert: `<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  x: `<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+  arrowRight: `<svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>`,
+  question: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>`
+};
+
+const TOOLS = [
+  { id:'dl-tt', title:'TikTok Downloader', desc:'Unduh video TikTok tanpa watermark + audio. Preview video sebelum download.',
+    cat:'downloader', catLabel:'Downloader', icon:'tiktok', special:'tiktok',
+    meta:[{k:'HD',v:'Video'},{k:'MP3',v:'Audio'}] },
+  { id:'dl-yt', title:'YouTube Downloader', desc:'Unduh video atau audio YouTube. Pilih kualitas, langsung dapat link.',
+    cat:'downloader', catLabel:'Downloader', icon:'youtube', special:'youtube',
+    meta:[{k:'HD',v:'Video'},{k:'MP3',v:'Audio'}] },
+
+  { id:'web-get', title:'Get Web HTML', desc:'Ambil source code HTML dari halaman web mana pun. Berguna untuk analisis & debugging.',
+    cat:'web', catLabel:'Web', icon:'getweb', special:'getweb',
+    meta:[{k:'HTML',v:'Source'},{k:'URL',v:'Online'}] },
+  { id:'web-ip', title:'IP Checker', desc:'Cek IP publik kamu sendiri + info ISP, negara, dan lokasi.',
+    cat:'web', catLabel:'Web', icon:'ip', special:'ip',
+    meta:[{k:'JSON',v:'Info'},{k:'Live',v:'Lookup'}] },
+  { id:'web-speed', title:'Network Speed Test', desc:'Cek kecepatan download, upload, dan ping. Detail real-time dengan progress bar.',
+    cat:'web', catLabel:'Web', icon:'speed', special:'speed',
+    meta:[{k:'Mbps',v:'Speed'},{k:'ms',v:'Ping'}] },
+
+  { id:'t1', title:'Base64 Encoder / Decoder', desc:'Encode teks ke Base64 atau decode kembali. Langsung di browser.',
+    cat:'konversi', catLabel:'Konversi', icon:'base64',
+    fields:[
+      { key:'mode', label:'Mode', type:'select', options:[{v:'encode', l:'Encode → Base64'},{v:'decode', l:'Decode ← Base64'}]},
+      { key:'text', label:'Teks', type:'textarea', placeholder:'Ketik teks di sini...' }
+    ],
+    run(v){
+      const t=v.text||''; if(!t.trim()) return {type:'error',out:'Masukkan teks terlebih dahulu.'};
+      try{
+        if(v.mode==='encode') return {type:'success',out:btoa(unescape(encodeURIComponent(t)))};
+        return {type:'success',out:decodeURIComponent(escape(atob(t.trim())))};
+      }catch(e){ return {type:'error',out:'Teks tidak valid untuk di-decode.'}; }
+    }
+  },
+  { id:'t3', title:'URL Encoder / Decoder', desc:'Encode atau decode URL dan query string dengan aman.',
+    cat:'konversi', catLabel:'Konversi', icon:'url',
+    fields:[
+      { key:'mode', label:'Mode', type:'select', options:[{v:'encode', l:'Encode'},{v:'decode', l:'Decode'}]},
+      { key:'text', label:'URL / Teks', type:'textarea', placeholder:'https://example.com/?q=halo dunia' }
+    ],
+    run(v){
+      const t=v.text||''; if(!t.trim()) return {type:'error',out:'Masukkan URL atau teks.'};
+      try{ return {type:'success',out: v.mode==='encode'? encodeURIComponent(t) : decodeURIComponent(t)}; }
+      catch(e){ return {type:'error',out:'Gagal: '+e.message}; }
+    }
+  },
+  { id:'t-hex', title:'HEX ↔ RGB Converter', desc:'Konversi warna HEX ke RGB atau sebaliknya.',
+    cat:'konversi', catLabel:'Konversi', icon:'hex',
+    fields:[
+      { key:'mode', label:'Mode', type:'select', options:[{v:'hex2rgb', l:'HEX → RGB'},{v:'rgb2hex', l:'RGB → HEX'}]},
+      { key:'text', label:'Input', type:'textarea', placeholder:'#FFD84D atau 255, 216, 77' }
+    ],
+    run(v){
+      const t=(v.text||'').trim(); if(!t) return {type:'error',out:'Masukkan nilai warna.'};
+      try{
+        if(v.mode==='hex2rgb'){
+          const hex=t.replace('#','');
+          if(!/^[0-9a-fA-F]{6}$/.test(hex)) return {type:'error',out:'Format HEX tidak valid (contoh: #FFD84D).'};
+          const r=parseInt(hex.substring(0,2),16), g=parseInt(hex.substring(2,4),16), b=parseInt(hex.substring(4,6),16);
+          return {type:'success',out:`rgb(${r}, ${g}, ${b})`};
+        } else {
+          const m=t.match(/(\d+)\s*[,\s]\s*(\d+)\s*[,\s]\s*(\d+)/);
+          if(!m) return {type:'error',out:'Format RGB tidak valid (contoh: 255, 216, 77).'};
+          const h=(n)=>Math.max(0,Math.min(255,parseInt(n,10))).toString(16).padStart(2,'0').toUpperCase();
+          return {type:'success',out:'#'+h(m[1])+h(m[2])+h(m[3])};
+        }
+      }catch(e){ return {type:'error',out:'Gagal: '+e.message}; }
+    }
+  },
+
+  { id:'t5', title:'Case Converter', desc:'Ubah teks ke UPPERCASE, lowercase, Title Case, atau camelCase.',
+    cat:'teks', catLabel:'Teks', icon:'case',
+    fields:[
+      { key:'mode', label:'Mode', type:'select', options:[{v:'upper', l:'UPPERCASE'},{v:'lower', l:'lowercase'},{v:'title', l:'Title Case'},{v:'camel', l:'camelCase'},{v:'snake', l:'snake_case'}]},
+      { key:'text', label:'Teks', type:'textarea', placeholder:'ketik teks bebas di sini' }
+    ],
+    run(v){
+      const t=(v.text||'').trim(); if(!t) return {type:'error',out:'Masukkan teks terlebih dahulu.'};
+      let o='';
+      switch(v.mode){
+        case 'upper': o=t.toUpperCase(); break;
+        case 'lower': o=t.toLowerCase(); break;
+        case 'title': o=t.replace(/\w\S*/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase()); break;
+        case 'camel': o=t.toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g,(_,c)=>c.toUpperCase()); break;
+        case 'snake': o=t.toLowerCase().replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_|_$/g,''); break;
+      }
+      return {type:'success',out:o};
+    }
+  },
+  { id:'t6', title:'Word & Character Counter', desc:'Hitung jumlah kata, karakter, kalimat, dan baris.',
+    cat:'teks', catLabel:'Teks', icon:'count',
+    fields:[{ key:'text', label:'Teks', type:'textarea', placeholder:'Tempel teks di sini...' }],
+    run(v){
+      const t=v.text||'';
+      const words=t.trim()?t.trim().split(/\s+/).length:0;
+      const chars=t.length; const ns=t.replace(/\s/g,'').length;
+      const s=(t.match(/[.!?]+/g)||[]).length; const l=t?t.split(/\n/).length:0;
+      return {type:'success',out:`Kata         : ${words}\nKarakter     : ${chars}\nTanpa spasi  : ${ns}\nKalimat      : ${s}\nBaris        : ${l}`};
+    }
+  },
+
+  { id:'t7', title:'Color Palette Generator', desc:'Pilih warna dasar, dapatkan palet harmonis dalam HEX & RGB.',
+    cat:'desain', catLabel:'Desain', icon:'color',
+    fields:[{ key:'color', label:'Warna Dasar', type:'color', value:'#FFD84D' }],
+    run(v){
+      const hex=(v.color||'#FFD84D').replace('#','');
+      const r=parseInt(hex.substring(0,2),16), g=parseInt(hex.substring(2,4),16), b=parseInt(hex.substring(4,6),16);
+      const h=(r,g,b)=>'#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+      const cl=n=>Math.max(0,Math.min(255,Math.round(n)));
+      const sh=[{l:'Lighter 40%',f:0.4},{l:'Lighter 20%',f:0.2},{l:'Base',f:0},{l:'Darker 20%',f:-0.2},{l:'Darker 40%',f:-0.4}];
+      let out='';
+      for(const s of sh){
+        const rr=s.f>0?cl(r+(255-r)*s.f):cl(r+r*s.f);
+        const gg=s.f>0?cl(g+(255-g)*s.f):cl(g+g*s.f);
+        const bb=s.f>0?cl(b+(255-b)*s.f):cl(b+b*s.f);
+        out+=`${s.l.padEnd(12)} ${h(rr,gg,bb)}  rgb(${rr}, ${gg}, ${bb})\n`;
+      }
+      return {type:'success',out};
+    }
+  },
+  { id:'t-qr', title:'QR Code Generator', desc:'Buat QR code dari teks atau URL. Download sebagai PNG.',
+    cat:'desain', catLabel:'Desain', icon:'qr',
+    fields:[
+      { key:'text', label:'Teks / URL', type:'textarea', placeholder:'https://arqvion.example.com' },
+      { key:'size', label:'Ukuran (px)', type:'number', value:300 }
+    ],
+    run(v){
+      const t=(v.text||'').trim();
+      if(!t) return {type:'error',out:'Masukkan teks atau URL.'};
+      const size=Math.max(120,Math.min(800,parseInt(v.size,10)||300));
+      const url=`https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(t)}`;
+      return {type:'success',out:url, custom:'qr'};
+    }
+  },
+
+  { id:'t2', title:'JSON Formatter & Validator', desc:'Rapikan, validasi, dan minify JSON. Error ditampilkan jelas.',
+    cat:'utility', catLabel:'Utility', icon:'json',
+    fields:[
+      { key:'mode', label:'Mode', type:'select', options:[{v:'pretty', l:'Rapikan (pretty)'},{v:'minify', l:'Minify'}]},
+      { key:'text', label:'JSON', type:'textarea', placeholder:'{"nama":"Arqvion","aktif":true}' }
+    ],
+    run(v){
+      const t=(v.text||'').trim(); if(!t) return {type:'error',out:'Masukkan JSON terlebih dahulu.'};
+      try{ const o=JSON.parse(t); return {type:'success',out: v.mode==='minify'? JSON.stringify(o) : JSON.stringify(o,null,2)}; }
+      catch(e){ return {type:'error',out:'JSON tidak valid: '+e.message}; }
+    }
+  },
+  { id:'t4', title:'Hash Generator (SHA-256)', desc:'Buat hash SHA-256 dari teks atau password. Aman dan lokal.',
+    cat:'utility', catLabel:'Utility', icon:'hash',
+    fields:[{ key:'text', label:'Teks', type:'textarea', placeholder:'Ketik teks yang mau di-hash...' }],
+    run(v){
+      const t=v.text||''; if(!t.trim()) return {type:'error',out:'Masukkan teks terlebih dahulu.'};
+      return {type:'success',out:'SHA-256:\n'+sha256(t)};
+    }
+  },
+  { id:'t8', title:'Random Password Generator', desc:'Buat password acak kuat dengan panjang dan jenis karakter pilihan.',
+    cat:'utility', catLabel:'Utility', icon:'password',
+    fields:[
+      { key:'length', label:'Panjang (4–64)', type:'number', value:16 },
+      { key:'sets', label:'Karakter', type:'select', options:[{v:'all', l:'Huruf + Angka + Simbol'},{v:'alnum', l:'Huruf + Angka'},{v:'alpha', l:'Huruf saja'},{v:'num', l:'Angka saja'}]}
+    ],
+    run(v){
+      const len=Math.max(4,Math.min(64,parseInt(v.length,10)||16));
+      const sets={all:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{}',alnum:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',alpha:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',num:'0123456789'};
+      const pool=sets[v.sets]||sets.all;
+      const arr=new Uint32Array(len); crypto.getRandomValues(arr);
+      let p=''; for(let i=0;i<len;i++) p+=pool[arr[i]%pool.length];
+      return {type:'success',out:'Password:\n'+p};
+    }
+  },
+  { id:'t-imgbb', title:'ImgBB Uploader', desc:'Upload gambar ke ImgBB dan dapatkan URL langsung. Support drag & drop.',
+    cat:'utility', catLabel:'Utility', icon:'imgbb', special:'imgbb',
+    meta:[{k:'API',v:'ImgBB'},{k:'Free',v:'Hosting'}] }
+];
+
+/* SHA-256 */
+function sha256(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  var mp=Math.pow, mw=mp(2,32), lp='length', i, j, res='', words=[], ab=ascii[lp]*8;
+  var hash=sha256.h=sha256.h||[], k=sha256.k=sha256.k||[], pc=k[lp], ic={};
+  for(var c=2; pc<64; c++){ if(!ic[c]){ for(i=0;i<313;i+=c) ic[i]=c; hash[pc]=(mp(c,.5)*mw)|0; k[pc++]=(mp(c,1/3)*mw)|0; } }
+  ascii+='\x80'; while(ascii[lp]%64-56) ascii+='\x00';
+  for(i=0;i<ascii[lp];i++){ j=ascii.charCodeAt(i); if(j>>8) return; words[i>>2]|=j<<((3-i)%4)*8; }
+  words[words[lp]]=((ab/mw)|0); words[words[lp]]=ab;
+  for(j=0;j<words[lp];){
+    var w=words.slice(j,j+=16), oh=hash; hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=w[i-15], w2=w[i-2], a=hash[0], e=hash[4];
+      var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash); hash[4]=(hash[4]+t1)|0;
+    }
+    for(i=0;i<8;i++) hash[i]=(hash[i]+oh[i])|0;
+  }
+  for(i=0;i<8;i++){ for(j=3;j+1;j--){ var b=(hash[i]>>(j*8))&255; res+=((b<16)?0:'')+b.toString(16); } }
+  return res;
+}
+
+/* STATE */
+let activeFilter='all', query='';
+const grid=document.getElementById('grid');
+const searchInput=document.getElementById('searchInput');
+const filtersEl=document.getElementById('filters');
+const toastZone=document.getElementById('toastZone');
+
+/* RENDER */
+function render(){
+  const q=query.trim().toLowerCase();
+  const list=TOOLS.filter(t=>{
+    const mc=activeFilter==='all'||t.cat===activeFilter;
+    const mq=!q||t.title.toLowerCase().includes(q)||t.desc.toLowerCase().includes(q)||t.catLabel.toLowerCase().includes(q);
+    return mc&&mq;
+  });
+  if(list.length===0){
+    grid.innerHTML=`<div class="empty"><div class="em-icon">${ICONS.search}</div><h3>Tidak ditemukan</h3><p>Coba kata kunci lain atau pilih kategori berbeda.</p></div>`;
+    return;
+  }
+  grid.innerHTML=list.map((t,i)=>{
+    const isDl = t.cat==='downloader';
+    const iconClass = isDl ? 'download' : 'tools';
+    const meta = t.meta ? t.meta.map(m=>`<span>${m.k} ${m.v}</span>`).join('') : `<span>Aktif</span><span>Tool</span>`;
+    const btnLabel = isDl ? 'Buka Downloader' : 'Buka Tool';
+    const btnClass = isDl ? 'card-btn orange' : 'card-btn';
+    const btnIcon = isDl ? ICONS.download : ICONS.gear;
+    return `
+      <article class="card" style="animation-delay:${i*45}ms">
+        <div class="card-head">
+          <div class="card-icon ${iconClass}">${ICONS[t.icon]||ICONS.getweb}</div>
+          <span class="card-cat">${t.catLabel}</span>
+        </div>
+        <h3>${t.title}</h3>
+        <p class="desc">${t.desc}</p>
+        <div class="card-meta">${meta}</div>
+        <button class="${btnClass}" data-tool="${t.id}">
+          ${btnIcon}
+          ${btnLabel}
+        </button>
+      </article>`;
+  }).join('');
+}
+
+filtersEl.addEventListener('click', e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  filtersEl.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  b.classList.add('active'); activeFilter=b.dataset.filter; render();
+});
+let searchTimer;
+searchInput.addEventListener('input', e=>{
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>{ query=e.target.value; render(); }, 140);
+});
+
+/* MODAL */
+const toolModalOverlay=document.getElementById('toolModalOverlay');
+const tmIcon=document.getElementById('tmIcon');
+const tmTitle=document.getElementById('tmTitle');
+const tmDesc=document.getElementById('tmDesc');
+const tmBody=document.getElementById('tmBody');
+
+function openTool(id){
+  const t=TOOLS.find(x=>x.id===id); if(!t) return;
+  tmIcon.innerHTML = ICONS[t.icon] || ICONS.getweb;
+  tmIcon.className = 'modal-icon';
+  tmIcon.style.background = t.cat==='downloader' ? 'var(--orange)'
+    : t.cat==='web' ? 'var(--blue)'
+    : t.cat==='desain' ? 'var(--mint)'
+    : t.cat==='teks' ? 'var(--pink)'
+    : 'var(--yellow)';
+  tmIcon.style.color = (t.cat==='web') ? 'var(--paper)' : 'var(--ink)';
+  if(t.cat==='web') tmIcon.classList.add('on-blue');
+
+  tmTitle.textContent=t.title;
+  tmDesc.textContent=t.desc;
+
+  if(t.special==='tiktok') tmRenderTikTok();
+  else if(t.special==='youtube') tmRenderYouTube();
+  else if(t.special==='getweb') tmRenderGetWeb();
+  else if(t.special==='ip') tmRenderIP();
+  else if(t.special==='speed') tmRenderSpeedTest();
+  else if(t.special==='imgbb') tmRenderImgBB();
+  else tmRenderGeneric(t);
+
+  toolModalOverlay.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeTool(){ toolModalOverlay.classList.remove('open'); document.body.style.overflow=''; }
+toolModalOverlay.addEventListener('click', e=>{ if(e.target===toolModalOverlay) closeTool(); });
+document.getElementById('tmClose').addEventListener('click', closeTool);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'&&toolModalOverlay.classList.contains('open')) closeTool(); });
+
+/* GENERIC TOOL */
+function tmRenderGeneric(t){
+  tmBody.innerHTML='';
+  t.fields.forEach(f=>{
+    const wrap=document.createElement('div'); wrap.className='tool-field';
+    const lbl=document.createElement('label'); lbl.textContent=f.label; wrap.appendChild(lbl);
+    let el;
+    if(f.type==='textarea'){ el=document.createElement('textarea'); el.value=f.value||''; }
+    else if(f.type==='select'){
+      el=document.createElement('select');
+      (f.options||[]).forEach(opt=>{ const o=document.createElement('option'); o.value=opt.v; o.textContent=opt.l; el.appendChild(o); });
+      if(f.value) el.value=f.value;
+    } else {
+      el=document.createElement('input'); el.type=f.type||'text'; el.value=f.value!==undefined?f.value:'';
+    }
+    if(f.placeholder) el.placeholder=f.placeholder;
+    el.dataset.key=f.key;
+    wrap.appendChild(el);
+    tmBody.appendChild(wrap);
+  });
+
+  const actions=document.createElement('div'); actions.className='tool-actions';
+  const runBtn=document.createElement('button'); runBtn.className='tool-run'; runBtn.innerHTML=ICONS.play+' Jalankan';
+  const copyBtn=document.createElement('button'); copyBtn.className='tool-copy'; copyBtn.innerHTML=ICONS.copy+' Copy Hasil';
+  actions.appendChild(runBtn); actions.appendChild(copyBtn);
+  tmBody.appendChild(actions);
+
+  const output=document.createElement('div'); output.className='tool-output';
+  tmBody.appendChild(output);
+
+  function runTool(){
+    const values={};
+    t.fields.forEach(f=>{ const el=tmBody.querySelector(`[data-key="${f.key}"]`); values[f.key]=el?el.value:''; });
+    let result;
+    try{ result=t.run(values); }catch(e){ result={type:'error', out:'Terjadi kesalahan: '+e.message}; }
+
+    if(result.custom === 'qr'){
+      output.className='tool-output show success';
+      output.innerHTML='';
+      const img=document.createElement('img');
+      img.src=result.out;
+      img.alt='QR Code';
+      img.style.cssText='display:block;margin:0 auto;max-width:260px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#fff;padding:8px;';
+      output.appendChild(img);
+      const linkWrap=document.createElement('div');
+      linkWrap.style.cssText='margin-top:14px;text-align:center;';
+      const a=document.createElement('a');
+      a.href=result.out; a.download='qrcode.png'; a.target='_blank';
+      a.innerHTML=ICONS.download+' Download PNG';
+      a.style.cssText='font-family:var(--f-body);font-weight:800;font-size:.86rem;padding:11px 18px;border:3px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;display:inline-flex;align-items:center;gap:8px;box-shadow:3px 3px 0 var(--yellow);';
+      a.querySelector('svg').style.cssText='width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;';
+      linkWrap.appendChild(a);
+      output.appendChild(linkWrap);
+      return;
+    }
+
+    output.className='tool-output show '+(result.type==='success'?'success':'error');
+    output.textContent=result.out;
+  }
+  runBtn.addEventListener('click', runTool);
+  copyBtn.addEventListener('click', ()=>{
+    if(output.textContent){
+      navigator.clipboard.writeText(output.textContent).then(()=>showToast('Hasil disalin')).catch(()=>showToast('Gagal menyalin'));
+    } else showToast('Belum ada hasil untuk disalin');
+  });
+  if(t.id==='t7') runTool();
+}
+
+/* DOWNLOAD VIA BLOB */
+async function downloadViaBlob(url, filename){
+  showToast('Menyiapkan download...');
+  try{
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = filename || 'download';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(blobUrl), 3000);
+    showToast('Download dimulai');
+  }catch(err){
+    showToast('CORS blok, membuka di tab baru...');
+    window.open(url, '_blank');
+  }
+}
+
+/* TIKTOK DL */
+function tmRenderTikTok(){
+  tmBody.innerHTML=`
+    <div class="dl-modal-body">
+      <div class="dl-input-row">
+        <div class="dl-input-wrap">
+          ${ICONS.link}
+          <input type="url" id="dlInput" placeholder="Tempel link TikTok..." autocomplete="off" />
+        </div>
+        <button class="dl-btn" id="dlBtn">${ICONS.play} Ambil Video</button>
+      </div>
+      <div class="dl-loading" id="dlLoading"><span class="dl-spinner"></span><span>Mengambil data...</span></div>
+      <div class="dl-error" id="dlError"></div>
+      <div class="dl-result" id="dlResult">
+        <div class="dl-thumb" id="dlThumb">${ICONS.tiktok}</div>
+        <div class="dl-info">
+          <h4 id="dlTitle">-</h4>
+          <div class="dl-author">
+            <div class="dl-author-avatar" id="dlAvatar">${ICONS.user}</div>
+            <div class="dl-author-meta">
+              <strong id="dlNickname">-</strong>
+              <small id="dlUsername">@-</small>
+            </div>
+          </div>
+          <div class="dl-stats" id="dlStats"></div>
+          <div class="dl-actions" id="dlActions"></div>
+          <p class="dl-note" id="dlNote"></p>
+        </div>
+      </div>
+      <div class="dl-preview" id="dlPreview">
+        <video id="dlVideo" controls playsinline preload="metadata"></video>
+      </div>
+    </div>`;
+
+  const dlInput=document.getElementById('dlInput');
+  const dlBtn=document.getElementById('dlBtn');
+  const dlLoading=document.getElementById('dlLoading');
+  const dlError=document.getElementById('dlError');
+  const dlResult=document.getElementById('dlResult');
+  const dlThumb=document.getElementById('dlThumb');
+  const dlTitle=document.getElementById('dlTitle');
+  const dlAvatar=document.getElementById('dlAvatar');
+  const dlNickname=document.getElementById('dlNickname');
+  const dlUsername=document.getElementById('dlUsername');
+  const dlStats=document.getElementById('dlStats');
+  const dlActions=document.getElementById('dlActions');
+  const dlNote=document.getElementById('dlNote');
+  const dlPreview=document.getElementById('dlPreview');
+  const dlVideo=document.getElementById('dlVideo');
+
+  function hideStates(){
+    dlLoading.classList.remove('show');
+    dlError.classList.remove('show');
+    dlResult.classList.remove('show');
+    dlPreview.classList.remove('show');
+    dlVideo.pause(); dlVideo.removeAttribute('src'); dlVideo.load();
+  }
+  function showError(msg){ hideStates(); dlError.innerHTML=ICONS.alert+' '+msg; dlError.classList.add('show'); showToast('Gagal mengambil video'); }
+
+  async function run(){
+    const url=dlInput.value.trim();
+    if(!url){ showError('Tempel URL TikTok terlebih dahulu.'); dlInput.focus(); return; }
+    hideStates(); dlLoading.classList.add('show'); dlBtn.disabled=true;
+    try{
+      const result=await tiktokDl(url);
+      dlLoading.classList.remove('show');
+      dlResult.classList.add('show');
+
+      dlThumb.innerHTML='';
+      if(result.cover){
+        const img=document.createElement('img'); img.src=result.cover;
+        img.onerror=()=>{ dlThumb.innerHTML=ICONS.tiktok; };
+        dlThumb.appendChild(img);
+      } else dlThumb.innerHTML=ICONS.tiktok;
+      dlTitle.textContent=result.title||'-';
+      dlAvatar.innerHTML='';
+      if(result.author.avatar){
+        const av=document.createElement('img'); av.src=result.author.avatar;
+        av.onerror=()=>{ dlAvatar.innerHTML=ICONS.user; };
+        dlAvatar.appendChild(av);
+      } else dlAvatar.innerHTML=ICONS.user;
+      dlNickname.textContent=result.author.nickname||'-';
+      dlUsername.textContent='@'+(result.author.fullname||'-');
+      dlStats.innerHTML=`
+        <div class="dl-stat">${ICONS.eye} ${result.stats.views}</div>
+        <div class="dl-stat">${ICONS.heart} ${result.stats.likes}</div>
+        <div class="dl-stat">${ICONS.message} ${result.stats.comment}</div>
+        <div class="dl-stat">${ICONS.share} ${result.stats.share}</div>
+        <div class="dl-stat">${ICONS.clock} ${result.duration}</div>`;
+
+      const videoSrc = result.data.find(m=>m.type==='nowatermark'||m.type==='watermark')?.url
+                    || result.data.find(m=>m.type==='nowatermark_hd')?.url
+                    || null;
+      if(videoSrc){ dlVideo.src = videoSrc; dlPreview.classList.add('show'); }
+
+      const actions=[];
+      let idx=0;
+      for(const m of result.data){
+        idx++;
+        let label='Download';
+        if(m.type==='nowatermark_hd') label='Unduh HD';
+        else if(m.type==='nowatermark') label='Unduh Video';
+        else if(m.type==='watermark') label='Unduh (Watermark)';
+        else if(m.type==='photo') label='Unduh Foto';
+
+        const btn=document.createElement('button');
+        btn.className='dl-action-btn'+(m.type==='watermark'?' alt':'');
+        btn.innerHTML=ICONS.download+label;
+        btn.addEventListener('click', ()=>{
+          const safeName = (result.title || 'tiktok').replace(/[^a-z0-9]/gi,'_').substring(0,40);
+          const ext = m.type==='photo' ? 'jpg' : 'mp4';
+          downloadViaBlob(m.url, `tiktok_${idx}_${safeName}.${ext}`);
+        });
+        actions.push(btn);
+      }
+      if(result.music_info&&result.music_info.url){
+        const ab=document.createElement('button');
+        ab.className='dl-action-btn audio';
+        ab.innerHTML=ICONS.music+'Unduh Audio';
+        ab.addEventListener('click', ()=>{
+          const safeName = (result.title || 'tiktok').replace(/[^a-z0-9]/gi,'_').substring(0,40);
+          downloadViaBlob(result.music_info.url, `tiktok_audio_${safeName}.mp3`);
+        });
+        actions.push(ab);
+      }
+      dlActions.innerHTML=''; actions.forEach(a=>dlActions.appendChild(a));
+      dlNote.textContent=`ID: ${result.id||'-'} - Region: ${result.region||'-'} - Diunggah: ${result.taken_at||'-'} - Musik: ${result.music_info.title||'-'} oleh ${result.music_info.author||'-'}`;
+      showToast('Berhasil! Video siap diunduh');
+    }catch(err){
+      showError(err?.message||'Terjadi kesalahan.');
+    }finally{
+      dlLoading.classList.remove('show'); dlBtn.disabled=false;
+    }
+  }
+  dlBtn.addEventListener('click', run);
+  dlInput.addEventListener('keydown', e=>{ if(e.key==='Enter') run(); });
+}
+
+/* YOUTUBE DL */
+function tmRenderYouTube(){
+  tmBody.innerHTML=`
+    <div class="dl-modal-body">
+      <div class="dl-input-row">
+        <div class="dl-input-wrap">
+          ${ICONS.link}
+          <input type="url" id="ytInput" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+        </div>
+        <button class="dl-btn" id="ytBtn">${ICONS.play} Ambil</button>
+      </div>
+      <div class="dl-loading" id="ytLoading"><span class="dl-spinner"></span><span>Mengambil data YouTube...</span></div>
+      <div class="dl-error" id="ytError"></div>
+      <div class="dl-result" id="ytResult">
+        <div class="dl-thumb" id="ytThumb">${ICONS.youtube}</div>
+        <div class="dl-info">
+          <h4 id="ytTitle">-</h4>
+          <div class="dl-stats" id="ytStats"></div>
+          <div class="dl-actions" id="ytActions"></div>
+          <p class="dl-note" id="ytNote"></p>
+        </div>
+      </div>
+    </div>`;
+
+  const inp=document.getElementById('ytInput');
+  const btn=document.getElementById('ytBtn');
+  const loading=document.getElementById('ytLoading');
+  const error=document.getElementById('ytError');
+  const result=document.getElementById('ytResult');
+  const thumb=document.getElementById('ytThumb');
+  const title=document.getElementById('ytTitle');
+  const stats=document.getElementById('ytStats');
+  const actions=document.getElementById('ytActions');
+  const note=document.getElementById('ytNote');
+
+  function hide(){ loading.classList.remove('show'); error.classList.remove('show'); result.classList.remove('show'); }
+  function showError(msg){ hide(); error.innerHTML=ICONS.alert+' '+msg; error.classList.add('show'); showToast('Gagal'); }
+
+  async function run(){
+    const url=inp.value.trim();
+    if(!url){ showError('Tempel URL YouTube terlebih dahulu.'); inp.focus(); return; }
+    hide(); loading.classList.add('show'); btn.disabled=true;
+
+    try{
+      const endpoints = ['https://www.tikwm.com/api/yt/','https://tikwm.com/api/yt/'];
+      let data=null, lastErr=null;
+      for(const apiBase of endpoints){
+        try{
+          const params=new URLSearchParams({ url, hd:'1' });
+          const controller=new AbortController();
+          const timer=setTimeout(()=>controller.abort(), 25000);
+          const res=await fetch(apiBase,{
+            method:'POST',
+            headers:{ 'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With':'XMLHttpRequest' },
+            body:params.toString(), signal:controller.signal
+          });
+          clearTimeout(timer);
+          if(!res.ok) throw new Error('HTTP '+res.status);
+          const json=await res.json();
+          if(json?.data){ data = json.data; break; }
+          lastErr = new Error(json?.msg || 'Data kosong');
+        }catch(e){ lastErr = e; }
+      }
+      if(!data) throw new Error(lastErr?.message || 'Semua endpoint gagal. Coba lagi nanti.');
+
+      hide(); result.classList.add('show');
+      thumb.innerHTML='';
+      const cover = data.cover || data.thumbnail || (data.origin_cover) || null;
+      if(cover){
+        const img=document.createElement('img'); img.src=cover;
+        img.onerror=()=>{ thumb.innerHTML=ICONS.youtube; };
+        thumb.appendChild(img);
+      } else thumb.innerHTML=ICONS.youtube;
+      title.textContent=data.title||'-';
+      stats.innerHTML=`<div class="dl-stat">${ICONS.video} YouTube</div><div class="dl-stat">${ICONS.clock} ${data.duration||'-'}</div>${data.size ? `<div class="dl-stat">${ICONS.upload} ${(data.size/1048576).toFixed(1)} MB</div>` : ''}`;
+
+      const list=[];
+      const addBtn=(href,label,cls)=>{
+        const a=document.createElement('button');
+        a.className='dl-action-btn'+(cls?' '+cls:'');
+        a.innerHTML=ICONS.download+label;
+        a.addEventListener('click', ()=>{
+          const safeName=(data.title||'youtube').replace(/[^a-z0-9]/gi,'_').substring(0,40);
+          const isAudio = /audio/i.test(label);
+          downloadViaBlob(href, `youtube_${safeName}.${isAudio?'mp3':'mp4'}`);
+        });
+        list.push(a);
+      };
+      if(data.hdplay) addBtn(data.hdplay, 'Unduh HD');
+      if(data.play) addBtn(data.play, 'Unduh Video');
+      if(data.wmplay) addBtn(data.wmplay, 'Unduh (WM)', 'alt');
+      if(data.music) addBtn(data.music, 'Unduh Audio', 'audio');
+      if(list.length===0) throw new Error('Tidak ada link video yang tersedia dari respons.');
+      actions.innerHTML=''; list.forEach(a=>actions.appendChild(a));
+
+      note.textContent=`ID: ${data.id||'-'} - Sumber: YouTube`;
+      showToast('Berhasil! Link siap diunduh');
+    }catch(err){
+      showError(err?.message || 'Gagal mengambil data YouTube.');
+    }finally{
+      loading.classList.remove('show'); btn.disabled=false;
+    }
+  }
+  btn.addEventListener('click', run);
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') run(); });
+}
+
+/* GET WEB HTML */
+function tmRenderGetWeb(){
+  tmBody.innerHTML=`
+    <div class="tool-modal-body">
+      <div class="dl-input-row">
+        <div class="dl-input-wrap">
+          ${ICONS.getweb}
+          <input type="url" id="gwInput" placeholder="https://example.com" autocomplete="off" />
+        </div>
+        <button class="dl-btn" id="gwBtn">${ICONS.download} Get HTML</button>
+      </div>
+      <div class="dl-loading" id="gwLoading"><span class="dl-spinner"></span><span>Mengambil HTML via proxy...</span></div>
+      <div class="dl-error" id="gwError"></div>
+      <div class="tool-actions" id="gwActions" style="display:none">
+        <button class="tool-copy" id="gwCopy">${ICONS.copy} Copy HTML</button>
+        <button class="tool-copy" id="gwDownload">${ICONS.download} Download .html</button>
+        <span style="font-family:var(--f-mono);font-size:.72rem;color:var(--ink-soft);align-self:center;" id="gwInfo"></span>
+      </div>
+      <div class="tool-output code" id="gwOutput"></div>
+    </div>`;
+
+  const inp=document.getElementById('gwInput');
+  const btn=document.getElementById('gwBtn');
+  const loading=document.getElementById('gwLoading');
+  const error=document.getElementById('gwError');
+  const output=document.getElementById('gwOutput');
+  const actions=document.getElementById('gwActions');
+  const copyBtn=document.getElementById('gwCopy');
+  const dlBtn=document.getElementById('gwDownload');
+  const info=document.getElementById('gwInfo');
+
+  function hideAll(){
+    loading.classList.remove('show');
+    error.classList.remove('show');
+    output.classList.remove('show');
+    actions.style.display='none';
+  }
+  function showError(msg){
+    hideAll();
+    error.innerHTML=ICONS.alert+' '+msg+'<br><small style="font-weight:500;font-family:var(--f-mono);font-size:.72rem">Catatan: beberapa situs memblokir proxy publik (CORS/Cloudflare). Coba URL lain atau situs publik.</small>';
+    error.classList.add('show');
+    showToast('Gagal mengambil HTML');
+  }
+
+  async function fetchWithTimeout(url, ms){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(), ms);
+    try{
+      const res=await fetch(url, { signal:controller.signal, headers:{ 'Accept':'text/html,application/xhtml+xml' } });
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      return await res.text();
+    } finally { clearTimeout(timer); }
+  }
+
+  async function run(){
+    let url=inp.value.trim();
+    if(!url){ showError('Masukkan URL halaman terlebih dahulu.'); inp.focus(); return; }
+    if(!/^https?:\/\//i.test(url)) url='https://'+url;
+    try{ new URL(url); }catch{ showError('Format URL tidak valid.'); return; }
+
+    hideAll();
+    loading.classList.add('show');
+    btn.disabled=true;
+
+    const enc=encodeURIComponent(url);
+    const proxies=[
+      'https://api.allorigins.win/raw?url='+enc,
+      'https://api.codetabs.com/v1/proxy?quest='+enc,
+      'https://corsproxy.io/?url='+enc,
+      'https://api.allorigins.win/get?url='+enc
+    ];
+
+    let html=null, lastErr=null;
+    for(const p of proxies){
+      try{
+        let text = await fetchWithTimeout(p, 15000);
+        if(p.includes('allorigins.win/get')){
+          try{ const j=JSON.parse(text); if(j && j.contents){ text = j.contents; } }catch(e){}
+        }
+        if(text && text.length > 20){ html = text; break; }
+      }catch(e){ lastErr=e; }
+    }
+
+    if(!html){
+      showError('Semua proxy gagal. ' + (lastErr?.message||'Tidak ada respons.'));
+      btn.disabled=false;
+      return;
+    }
+
+    hideAll();
+    output.textContent = html;
+    output.classList.add('show');
+    actions.style.display='flex';
+    const kb=(new Blob([html]).size/1024).toFixed(1);
+    info.textContent=`${html.length.toLocaleString('id-ID')} karakter - ~${kb} KB`;
+    showToast('HTML berhasil diambil');
+
+    copyBtn.onclick = ()=>{
+      navigator.clipboard.writeText(html).then(()=>showToast('HTML disalin')).catch(()=>showToast('Gagal menyalin'));
+    };
+    dlBtn.onclick = ()=>{
+      const blob=new Blob([html],{type:'text/html'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='page.html';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+      showToast('Downloaded .html');
+    };
+    btn.disabled=false;
+  }
+  btn.addEventListener('click', run);
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') run(); });
+}
+
+/* IP CHECKER */
+function tmRenderIP(){
+  tmBody.innerHTML=`
+    <div class="tool-modal-body">
+      <div class="dl-loading show" id="ipLoading"><span class="dl-spinner"></span><span>Mengambil info IP...</span></div>
+      <div class="dl-error" id="ipError"></div>
+      <div class="tool-output" id="ipOutput"></div>
+      <div class="tool-actions">
+        <button class="tool-run" id="ipReload">${ICONS.refresh} Refresh</button>
+      </div>
+    </div>`;
+
+  const loading=document.getElementById('ipLoading');
+  const error=document.getElementById('ipError');
+  const output=document.getElementById('ipOutput');
+  const reloadBtn=document.getElementById('ipReload');
+
+  async function tryFetch(url){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(), 8000);
+    try{
+      const res=await fetch(url, { signal:controller.signal });
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      return await res.json();
+    } finally { clearTimeout(timer); }
+  }
+
+  async function run(){
+    loading.classList.add('show');
+    error.classList.remove('show');
+    output.classList.remove('show');
+    try{
+      let data=null;
+      try{ data = await tryFetch('https://ipapi.co/json/'); }catch(e){}
+      if(!data || !data.ip){ data = await tryFetch('https://ipwho.is/'); }
+      if(!data || !data.ip) throw new Error('Semua sumber IP gagal.');
+
+      const lines=[
+        `IP Address : ${data.ip || '-'}`,
+        `Kota       : ${data.city || '-'}`,
+        `Region     : ${data.region || '-'}`,
+        `Negara     : ${data.country_name || data.country || '-'} (${data.country_code || '-'})`,
+        `Postal     : ${data.postal || '-'}`,
+        `Timezone   : ${data.timezone || '-'}`,
+        `ISP        : ${data.org || data.connection?.isp || '-'}`,
+        `Lokasi     : ${data.latitude || '-'}, ${data.longitude || '-'}`
+      ];
+      output.textContent=lines.join('\n');
+      output.classList.remove('error');
+      output.classList.add('show','success');
+      showToast('Info IP berhasil dimuat');
+    }catch(e){
+      loading.classList.remove('show');
+      error.innerHTML=ICONS.alert+' Gagal: '+e.message;
+      error.classList.add('show');
+      showToast('Gagal');
+    }finally{
+      loading.classList.remove('show');
+    }
+  }
+  reloadBtn.addEventListener('click', run);
+  run();
+}
+
+/* SPEED TEST */
+function tmRenderSpeedTest(){
+  tmBody.innerHTML=`
+    <div class="tool-modal-body">
+      <div class="dl-input-row">
+        <div class="dl-input-wrap">
+          ${ICONS.speed}
+          <input type="url" id="spUrl" value="https://speed.cloudflare.com/__down?bytes=10000000" autocomplete="off" />
+        </div>
+        <button class="dl-btn" id="spBtn">${ICONS.play} Mulai Test</button>
+      </div>
+      <div class="dl-loading" id="spLoading"><span class="dl-spinner"></span><span>Mengukur kecepatan...</span></div>
+      <div class="dl-error" id="spError"></div>
+      <div id="spResult" style="display:none">
+        <div class="speed-grid">
+          <div class="speed-box dl">
+            <small>Download</small>
+            <strong id="spDl">0.0</strong>
+            <span>Mbps</span>
+          </div>
+          <div class="speed-box ul">
+            <small>Upload</small>
+            <strong id="spUl">0.0</strong>
+            <span>Mbps</span>
+          </div>
+          <div class="speed-box pg">
+            <small>Ping</small>
+            <strong id="spPing">0</strong>
+            <span>ms</span>
+          </div>
+        </div>
+        <div class="speed-bar"><div class="speed-bar-fill" id="spBar"></div></div>
+        <div class="tool-output" id="spDetail" style="margin-top:14px"></div>
+      </div>
+    </div>`;
+
+  const inp=document.getElementById('spUrl');
+  const btn=document.getElementById('spBtn');
+  const loading=document.getElementById('spLoading');
+  const error=document.getElementById('spError');
+  const result=document.getElementById('spResult');
+  const dlEl=document.getElementById('spDl');
+  const ulEl=document.getElementById('spUl');
+  const pingEl=document.getElementById('spPing');
+  const bar=document.getElementById('spBar');
+  const detail=document.getElementById('spDetail');
+
+  function hideAll(){
+    loading.classList.remove('show');
+    error.classList.remove('show');
+    result.style.display='none';
+  }
+  function showError(msg){ hideAll(); error.innerHTML=ICONS.alert+' '+msg; error.classList.add('show'); }
+
+  async function run(){
+    hideAll();
+    loading.classList.add('show');
+    btn.disabled=true;
+
+    const testUrl = inp.value.trim() || 'https://speed.cloudflare.com/__down?bytes=10000000';
+    const lines=[];
+    try{
+      const pingTimes=[];
+      for(let i=0;i<5;i++){
+        const t0=performance.now();
+        try{
+          await fetch('https://speed.cloudflare.com/__down?bytes=1', { cache:'no-store' });
+          pingTimes.push(performance.now()-t0);
+        }catch(e){}
+      }
+      const pingAvg = pingTimes.length ? (pingTimes.reduce((a,b)=>a+b,0)/pingTimes.length) : 0;
+      const pingMin = pingTimes.length ? Math.min(...pingTimes) : 0;
+      const pingMax = pingTimes.length ? Math.max(...pingTimes) : 0;
+      lines.push(`Ping min  : ${pingMin.toFixed(2)} ms`);
+      lines.push(`Ping avg  : ${pingAvg.toFixed(2)} ms`);
+      lines.push(`Ping max  : ${pingMax.toFixed(2)} ms`);
+      lines.push(`Ping sampel: ${pingTimes.length}x`);
+
+      loading.innerHTML='<span class="dl-spinner"></span><span>Mengukur download...</span>';
+      bar.style.width='0%';
+      const t1=performance.now();
+      const res=await fetch(testUrl + '&_=' + Date.now(), { cache:'no-store' });
+      if(!res.ok) throw new Error('Download test HTTP '+res.status);
+      const reader=res.body.getReader();
+      let received=0, chunks=[];
+      let total = parseInt(res.headers.get('content-length')||'0',10);
+      while(true){
+        const { done, value } = await reader.read();
+        if(done) break;
+        received += value.length;
+        chunks.push(value);
+        if(total > 0) bar.style.width = ((received/total)*100).toFixed(1)+'%';
+      }
+      const t2=performance.now();
+      const elapsed = (t2-t1)/1000;
+      const dlMbps = (received * 8 / 1_000_000) / elapsed;
+      dlEl.textContent = dlMbps.toFixed(2);
+      lines.push(`Download  : ${dlMbps.toFixed(2)} Mbps`);
+      lines.push(`Ukuran    : ${(received/1048576).toFixed(2)} MB`);
+      lines.push(`Waktu     : ${elapsed.toFixed(2)} detik`);
+
+      loading.innerHTML='<span class="dl-spinner"></span><span>Mengukur upload...</span>';
+      bar.style.width='0%';
+      const upData = new Uint8Array(5 * 1024 * 1024);
+      for(let i=0;i<upData.length;i+=4096) upData[i] = Math.floor(Math.random()*256);
+
+      const t3=performance.now();
+      try{
+        await fetch('https://speed.cloudflare.com/__up', { method:'POST', body:upData, cache:'no-store' });
+      }catch(e){}
+      const t4=performance.now();
+      const upElapsed=(t4-t3)/1000;
+      const ulMbps = (upData.length * 8 / 1_000_000) / upElapsed;
+      ulEl.textContent = ulMbps.toFixed(2);
+      lines.push(`Upload    : ${ulMbps.toFixed(2)} Mbps`);
+      lines.push(`Upload size: ${(upData.length/1048576).toFixed(2)} MB`);
+      lines.push(`Upload time: ${upElapsed.toFixed(2)} detik`);
+
+      pingEl.textContent = pingAvg.toFixed(0);
+      bar.style.width='100%';
+      detail.textContent = lines.join('\n');
+      detail.classList.add('show','success');
+      result.style.display='block';
+      showToast('Speed test selesai');
+    }catch(err){
+      showError('Gagal menjalankan speed test: '+(err?.message||'Unknown error'));
+    }finally{
+      loading.classList.remove('show');
+      btn.disabled=false;
+    }
+  }
+  btn.addEventListener('click', run);
+}
+
+/* IMGBB */
+async function imgbbGuestUpload(buffer, filename) {
+  const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36';
+  const formData = new FormData();
+  const blob = new Blob([buffer], { type: 'image/jpeg' });
+  formData.append('source', blob, filename);
+  formData.append('type', 'file');
+  formData.append('action', 'upload');
+  formData.append('name', filename);
+  formData.append('title', '');
+  formData.append('description', '');
+  formData.append('expiration', '');
+  formData.append('nsfw', '0');
+
+  const uploadRes = await fetch('https://imgbb.com/json', {
+    method: 'POST',
+    headers: { 'User-Agent': UA, 'Accept': 'application/json' },
+    body: formData,
+  });
+
+  if (!uploadRes.ok) {
+    let errorMsg = `HTTP Error: ${uploadRes.status} ${uploadRes.statusText}`;
+    try {
+      const errorData = await uploadRes.json();
+      errorMsg = errorData?.error?.message || errorData?.status_txt || errorMsg;
+    } catch (e) {}
+    throw new Error(errorMsg);
+  }
+
+  const data = await uploadRes.json();
+  if (!data || !data.image || !data.image.url) {
+    const errMsg = data?.error?.message || data?.status_txt || 'Format response ImgBB tidak dikenali.';
+    throw new Error('Upload ImgBB gagal: ' + errMsg);
+  }
+  return data.image;
+}
+
+function tmRenderImgBB(){
+  tmBody.innerHTML=`
+    <div class="tool-modal-body">
+      <div class="imgbb-drop" id="ibDrop">
+        ${ICONS.imgbb}
+        <p>Klik untuk pilih gambar</p>
+        <small>atau drag & drop ke sini - max 32MB</small>
+        <input type="file" id="ibFile" accept="image/*" style="display:none" />
+      </div>
+      <div class="imgbb-preview" id="ibPreview">
+        <img id="ibImg" alt="Preview" />
+        <div id="ibMeta" style="font-family:var(--f-mono);font-size:.72rem;color:var(--ink-soft);margin-bottom:12px;"></div>
+        <button class="tool-run" id="ibUpload">${ICONS.upload} Upload ke ImgBB</button>
+      </div>
+      <div class="dl-loading" id="ibLoading"><span class="dl-spinner"></span><span>Uploading ke ImgBB...</span></div>
+      <div class="dl-error" id="ibError"></div>
+      <div class="imgbb-result" id="ibResult">
+        <div class="imgbb-uploaded-image" id="ibUploadedImage" style="display:none">
+          <img id="ibUploadedImg" alt="Uploaded" />
+          <small id="ibUploadedInfo"></small>
+        </div>
+        <div class="tool-output success" id="ibOutput"></div>
+        <div class="tool-actions">
+          <button class="tool-copy" id="ibCopy">${ICONS.copy} Copy URL</button>
+          <a class="tool-copy" id="ibOpen" target="_blank" rel="noopener" style="text-decoration:none;">${ICONS.link} Buka di tab baru</a>
+        </div>
+      </div>
+    </div>`;
+
+  const drop=document.getElementById('ibDrop');
+  const fileInput=document.getElementById('ibFile');
+  const preview=document.getElementById('ibPreview');
+  const img=document.getElementById('ibImg');
+  const meta=document.getElementById('ibMeta');
+  const uploadBtn=document.getElementById('ibUpload');
+  const loading=document.getElementById('ibLoading');
+  const error=document.getElementById('ibError');
+  const result=document.getElementById('ibResult');
+  const output=document.getElementById('ibOutput');
+  const copyBtn=document.getElementById('ibCopy');
+  const openBtn=document.getElementById('ibOpen');
+  const uploadedImageWrap=document.getElementById('ibUploadedImage');
+  const uploadedImg=document.getElementById('ibUploadedImg');
+  const uploadedInfo=document.getElementById('ibUploadedInfo');
+
+  let currentFile=null;
+  let currentBuffer=null;
+
+  function acceptFile(file){
+    if(!file || !file.type.startsWith('image/')){
+      error.innerHTML=ICONS.alert+' File harus berupa gambar.';
+      error.classList.add('show');
+      return;
+    }
+    if(file.size > 32*1024*1024){
+      error.innerHTML=ICONS.alert+' Ukuran maksimal 32MB.';
+      error.classList.add('show');
+      return;
+    }
+    error.classList.remove('show');
+    result.classList.remove('show');
+
+    currentFile = file;
+    const reader = new FileReader();
+    reader.onload = e => {
+      img.src = e.target.result;
+      currentBuffer = e.target.result;
+      meta.textContent = `${file.name} - ${(file.size/1024).toFixed(1)} KB - ${file.type}`;
+      preview.classList.add('show');
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  drop.addEventListener('click', ()=>fileInput.click());
+  fileInput.addEventListener('change', e=>{ if(e.target.files[0]) acceptFile(e.target.files[0]); });
+  drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.classList.add('drag'); });
+  drop.addEventListener('dragleave', ()=>drop.classList.remove('drag'));
+  drop.addEventListener('drop', e=>{
+    e.preventDefault(); drop.classList.remove('drag');
+    if(e.dataTransfer.files[0]) acceptFile(e.dataTransfer.files[0]);
+  });
+
+  uploadBtn.addEventListener('click', async ()=>{
+    if(!currentFile || !currentBuffer){ showToast('Pilih gambar dulu'); return; }
+    loading.classList.add('show');
+    error.classList.remove('show');
+    result.classList.remove('show');
+    uploadBtn.disabled=true;
+
+    try{
+      const imageData = await imgbbGuestUpload(currentBuffer, currentFile.name);
+      loading.classList.remove('show');
+      result.classList.add('show');
+
+      // TAMPILKAN GAMBAR HASIL UPLOAD (FIX BUG)
+      if(imageData.url){
+        uploadedImg.src = imageData.url;
+        uploadedImg.onerror = () => {
+          uploadedImg.style.display='none';
+          uploadedImageWrap.style.display='none';
+          showToast('Upload sukses, tapi preview gambar gagal dimuat');
+        };
+        uploadedImg.onload = () => {
+          uploadedImg.style.display='block';
+          uploadedImageWrap.style.display='block';
+        };
+        uploadedImageWrap.style.display='block';
+        uploadedInfo.textContent = `Uploaded: ${imageData.width||'?'}x${imageData.height||'?'} - ${imageData.size ? (imageData.size/1024).toFixed(1)+' KB' : ''}`;
+      }
+
+      output.textContent = 'URL     : ' + imageData.url + '\nDisplay : ' + (imageData.display_url||'-') + '\nThumb   : ' + (imageData.thumb?.url||'-') + '\nDelete  : ' + (imageData.delete_url||'-');
+      output.classList.add('show');
+
+      copyBtn.onclick = ()=>{
+        navigator.clipboard.writeText(imageData.url).then(()=>showToast('URL disalin')).catch(()=>showToast('Gagal menyalin'));
+      };
+      openBtn.href = imageData.url;
+      showToast('Berhasil upload ke ImgBB');
+    }catch(err){
+      loading.classList.remove('show');
+      error.innerHTML=ICONS.alert+' '+(err?.message || 'Upload gagal.');
+      error.classList.add('show');
+      showToast('Upload gagal');
+    }finally{
+      uploadBtn.disabled=false;
+    }
+  });
+}
+
+/* TIKTOK API */
+function formatNumber(integer){ const numb=Number.parseInt(integer,10); if(Number.isNaN(numb)||numb<0) return "0"; return numb.toLocaleString("id-ID"); }
+function formatDate(n, locale="id-ID"){
+  const num=Number(n); if(!Number.isFinite(num)||num<=0) return "-";
+  const ts=num<1e12?num*1000:num; const d=new Date(ts); if(Number.isNaN(d.getTime())) return "-";
+  return d.toLocaleDateString(locale,{ weekday:"long", day:"numeric", month:"long", year:"numeric", hour:"numeric", minute:"numeric", second:"numeric" });
+}
+function normalizeTikTokUrl(rawUrl){
+  if(typeof rawUrl!=="string") return ""; let clean=rawUrl.trim(); if(!clean) return "";
+  if(!/^https?:\/\//i.test(clean)) clean="https://"+clean;
+  let parsed; try{ parsed=new URL(clean); }catch{ return ""; }
+  if(!["http:","https:"].includes(parsed.protocol)) return "";
+  const host=parsed.hostname.toLowerCase();
+  const ok=host==="tiktok.com"||host.endsWith(".tiktok.com")||host==="vm.tiktok.com"||host==="vt.tiktok.com";
+  return ok?parsed.toString():"";
+}
+function resolveTikwmUrl(pathOrUrl){
+  if(typeof pathOrUrl!=="string") return null;
+  const trimmed=pathOrUrl.trim();
+  if(!trimmed||trimmed==="/undefined"||trimmed==="undefined") return null;
+  if(/^https?:\/\//i.test(trimmed)) return trimmed;
+  return "https://www.tikwm.com"+(trimmed.startsWith("/")?trimmed:"/"+trimmed);
+}
+async function tiktokDl(rawUrl, options={}){
+  const timeoutMs=Number(options.timeoutMs)>0?Number(options.timeoutMs):20000;
+  const targetUrl=normalizeTikTokUrl(rawUrl);
+  if(!targetUrl) throw new Error("URL TikTok tidak valid.");
+  const params=new URLSearchParams({ url:targetUrl, count:"12", cursor:"0", web:"1", hd:"1" });
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(), timeoutMs);
+  let json;
+  try{
+    const res=await fetch("https://www.tikwm.com/api/",{
+      method:"POST",
+      headers:{ "Content-Type":"application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With":"XMLHttpRequest" },
+      body:params.toString(), signal:controller.signal
+    });
+    if(!res.ok) throw new Error(`Permintaan API gagal (HTTP ${res.status}).`);
+    json=await res.json();
+  }catch(err){
+    if(err?.name==="AbortError") throw new Error("Waktu permintaan habis (timeout).");
+    throw new Error(err?.message||"Gagal menghubungi server.");
+  }finally{ clearTimeout(timer); }
+  const info=json?.data;
+  if(!info||typeof info!=="object") throw new Error(json?.msg||"Data konten TikTok tidak ditemukan.");
+  const durationSec=Number(info.duration)||0;
+  const media=[];
+  if(durationSec===0&&Array.isArray(info.images)){
+    for(const imgUrl of info.images){ const v=resolveTikwmUrl(imgUrl); if(v) media.push({type:"photo",url:v}); }
+  } else {
+    const candidates=[{type:"nowatermark_hd",raw:info.hdplay},{type:"nowatermark",raw:info.play},{type:"watermark",raw:info.wmplay}];
+    for(const item of candidates){ const r=resolveTikwmUrl(item.raw); if(r) media.push({type:item.type,url:r}); }
+  }
+  if(media.length===0) throw new Error("URL video atau foto tidak tersedia dari respons API.");
+  const musicUrl=resolveTikwmUrl(info.music_info?.play)||resolveTikwmUrl(info.music)||null;
+  return {
+    status:true,
+    title: typeof info.title==="string"&&info.title.trim()?info.title.trim():"-",
+    taken_at: formatDate(info.create_time),
+    region: info.region||"-",
+    id: info.id||null,
+    durations: durationSec,
+    duration: `${durationSec} Seconds`,
+    cover: resolveTikwmUrl(info.cover),
+    data: media,
+    music_info:{ id:info.music_info?.id||null, title:info.music_info?.title||"-", author:info.music_info?.author||"-", album:info.music_info?.album||null, url:musicUrl },
+    stats:{ views:formatNumber(info.play_count), likes:formatNumber(info.digg_count), comment:formatNumber(info.comment_count), share:formatNumber(info.share_count), download:formatNumber(info.download_count) },
+    author:{ id:info.author?.id||null, fullname:info.author?.unique_id||"-", nickname:info.author?.nickname||"-", avatar:resolveTikwmUrl(info.author?.avatar) }
+  };
+}
+
+/* TOAST */
+function showToast(msg){
+  const el=document.createElement('div'); el.className='toast';
+  el.innerHTML=`<span class="t-icon">${ICONS.check}</span><span>${msg}</span>`;
+  toastZone.appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 300); }, 2800);
+}
+
+/* CLICK + NAV + REVEAL */
+grid.addEventListener('click', e=>{
+  const btn=e.target.closest('[data-tool]'); if(!btn) return;
+  openTool(btn.dataset.tool);
+});
+
+const burger=document.getElementById('burger');
+const navMenu=document.getElementById('navMenu');
+burger.addEventListener('click', ()=>navMenu.classList.toggle('open'));
+navMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click', ()=>navMenu.classList.remove('open')));
+
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{ if(entry.isIntersecting){ entry.target.classList.add('in'); io.unobserve(entry.target); } });
+}, {threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* INIT */
+document.getElementById('heroToolsCount').textContent = TOOLS.length;
+render();
+</script>
+</body>
+</html>
